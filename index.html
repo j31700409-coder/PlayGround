@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Aquilolamna: Catch</title>
+<style>
+  :html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061729;font-family:system-ui,-apple-system,sans-serif} 
+  body{touch-action:none;color:white}.hidden{display:none!important}#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{position:fixed;inset:0;pointer-events:none;padding:18px 22px}.brand{font-weight:900;letter-spacing:.22em;font-size:13px;text-shadow:0 2px 12px #00131f}.brand b{color:#73f5df}
+  #stats{display:flex;gap:10px;margin-top:12px}.pill{height:42px;min-width:118px;padding:8px 13px;border:1px solid rgba(135,232,240,.23);border-radius:14px;background:linear-gradient(135deg,rgba(5,25,42,.78),rgba(9,48,65,.55));box-shadow:0 8px 30px rgba(0,12,20,.22);backdrop-filter:blur(8px)}
+  .label{font-size:9px;font-weight:800;letter-spacing:.16em;color:#87b8c1}.value{font-size:20px;font-weight:900;margin-top:1px}.value span{font-size:11px;color:#91bbc1}
+  #depth{position:absolute;right:22px;top:18px;text-align:right}.meter{width:170px;height:7px;margin-top:8px;border-radius:10px;background:rgba(255,255,255,.11);overflow:hidden}.meter i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#57d7cb,#d7ff80);box-shadow:0 0 12px #73f5df}
+  #goal{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);height:42px;border-radius:22px;padding:0 16px;display:flex;align-items:center;gap:10px;background:rgba(3,20,33,.74);border:1px solid rgba(140,226,224,.2);font-size:12px;font-weight:800;letter-spacing:.05em}.orb{width:12px;height:12px;border-radius:50%;background:#f7e786;box-shadow:0 0 14px #f7e786}
+  #overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,rgba(15,86,96,.3),rgba(2,12,23,.76) 56%,rgba(1,7,15,.94));z-index:5}.panel{text-align:center;width:min(430px,calc(100% - 44px));padding:36px 18px}.kicker{color:#77e8d7;font-weight:900;font-size:11px;letter-spacing:.32em;margin-bottom:12px}.panel h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(48px,9vw,78px);line-height:.86;margin:0;text-shadow:0 8px 30px #000}.panel h1 em{display:block;font-size:.48em;color:#99d6cf;margin-top:12px;font-style:italic}.panel p{color:#b2c9ce;line-height:1.6;font-size:14px;margin:22px auto 24px;max-width:330px}
+  button{pointer-events:auto;border:0;border-radius:999px;padding:15px 28px;background:linear-gradient(135deg,#83edc9,#bcf0b2);color:#092736;font-weight:950;letter-spacing:.12em;font-size:12px;cursor:pointer;box-shadow:0 12px 38px rgba(99,230,193,.22)}button:active{transform:scale(.97)}
+  #controls{position:fixed;left:0;right:0;bottom:24px;height:96px;pointer-events:none;display:none}.joy{position:absolute;width:82px;height:82px;border:1px solid rgba(180,244,231,.28);border-radius:50%;bottom:0;left:26px;background:rgba(6,31,43,.22)}.joy i{position:absolute;width:38px;height:38px;border-radius:50%;left:22px;top:22px;background:rgba(184,240,224,.28);border:1px solid rgba(215,255,246,.5)}
+  @media(pointer:coarse){#controls{display:block}#goal{bottom:112px}.brand{margin-left:100px}}
+  @media(max-width:600px){#hud{padding:12px}#depth{right:12px;top:12px}.meter{width:110px}.pill{height:38px;min-width:82px;padding:6px 9px}.value{font-size:16px}.brand{font-size:10px}.brand{margin-left:0}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="brand">AQUILO<b>LAMNA</b></div>
+  <div id="stats"><div class="pill"><div class="label">CATCH</div><div class="value"><b id="score">0</b> <span>/ 20</span></div></div><div class="pill"><div class="label">TIME</div><div class="value" id="time">01:30</div></div></div>
+  <div id="depth"><div class="label">DEPTH · <b id="depthv">240</b>M</div><div class="meter"><i id="deepmeter"></i></div></div>
+  <div id="goal"><div class="orb"></div><span id="mission">COLLECT THE GLOW</span></div>
+</div>
+<div id="controls"><div class="joy" id="joy"><i id="knob"></i></div></div>
+<div id="overlay"><div class="panel"><div class="kicker">PELAGIC EXPEDITION</div><h1>Aquilolamna<em>Catch</em></h1><p>Guide the ancient drifter through the twilight reef. Collect luminous plankton and keep clear of the eels.</p><button id="start">BEGIN THE DIVE</button></div></div>
+<script>
+const cv=document.querySelector('#game'),ctx=cv.getContext('2d');let W,H,DPR,active=false,last=0,elapsed=0,score=0,time=90,shake=0;
+const keys={},mouse={x:0,y:0,down:false};const player={x:0,y:0,vx:0,vy:0,r:28,a:0};let creatures=[],hazards=[],bubbles=[];
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+function rand(a,b){return a+Math.random*(b-a)}
+function spawn(){creatures=[];hazards=[];bubbles=[];player.x=W*.5;player.y=H*.58;for(let i=0;i<34;i++)bubbles.push({x:Math.random()*W,y:Math.random()*H,r:rand(1,5),s:rand(.2,1)});for(let i=0;i<16;i++)creatures.push(makeCreature());for(let i=0;i<5;i++)hazards.push(makeHazard())}
+function makeCreature(){return{x:rand(40,W-40),y:rand(110,H-100),r:rand(5,9),vx:rand(-.25,.25),vy:rand(-.12,.12),phase:rand(0,6),hue:rand(42,62)}}
+function makeHazard(){return{x:rand(0,W),y:rand(130,H-80),vx:rand(0.35,1)* (Math.random()<.5?-1:1),size:rand(38,58),phase:rand(0,6)}}
+spawn();
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);cv.addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});cv.addEventListener('pointerdown',e=>{mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY});addEventListener('pointerup',()=>mouse.down=false);
+const joy=document.querySelector('#joy'),knob=document.querySelector('#knob');let joyT={x:0,y:0};joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);moveJoy(e)});joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))moveJoy(e)});joy.addEventListener('pointerup',()=>{joyT.x=joyT.y=0;knob.style.transform='translate(0,0)'});
+function moveJoy(e){const r=joy.getBoundingRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(d,28);joyT.x=dx/d*m/28;joyT.y=dy/d*m/28;knob.style.transform=`translate(${joyT.x*22}px,${joyT.y*22}px)`}
+// no semicolon bug workaround
+
+const start=document.querySelector('#start'),overlay=document.querySelector('#overlay');start.onclick=()=>{spawn();score=0;time=90;elapsed=0;active=true;overlay.classList.add('hidden');last=performance.now();requestAnimationFrame(loop)};
+function endGame(win){active=false;overlay.classList.remove('hidden');overlay.querySelector('.kicker').textContent=win?'EXPEDITION COMPLETE':'THE TIDE TURNED';overlay.querySelector('h1').innerHTML=win?'Aquilolamna<em>Catch</em>':'Dive<em>Failed</em>';overlay.querySelector('p').textContent=win?'You gathered '+score+' glowing plankton and found the light below.':'The reef time ran out. You collected '+score+' of 20. Try the current again.';start.textContent=win?'DIVE AGAIN':'TRY AGAIN'}
+function loop(t){if(!active)return;const dt=Math.min((t-last)/16.667,2);last=t;elapsed+=dt/60;time=Math.max(0,90-elapsed*60);update(dt);draw(t/1000);if(time<=0)endGame(score>=20);else if(score>=20)endGame(true);else requestAnimationFrame(loop)}
+function update(dt){let dx=0,dy=0;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;if(keys.w||keys.arrowup)dy-=1;if(keys.s||keys.arrowdown)dy+=1;if(Math.abs(joyT.x)+Math.abs(joyT.y)>0){dx=joyT.x;dy=joyT.y}else if(mouse.down){dx=(mouse.x-player.x)/150;dy=(mouse.y-player.y)/150}const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;player.vx+=dx*.42*dt;player.vy+=dy*.42*dt;player.vx*=.91;player.vy*=.91;player.x+=player.vx*dt;player.y+=player.vy*dt;player.x=Math.max(35,Math.min(W-35,player.x));player.y=Math.max(95,Math.min(H-42,player.y));if(Math.abs(player.vx)>1)player.a+=(.5*(player.vx>0?1:-1)-player.a)*.08;
+ creatures.forEach(c=>{c.x+=c.vx*dt;c.y+=c.vy*dt;c.phase+=.018*dt;if(c.x<20||c.x>W-20)c.vx*=-1;if(c.y<100||c.y>H-70)c.vy*=-1;if(Math.hypot(c.x-player.x,c.y-player.y)<player.r+c.r+4){score++;Object.assign(c,makeCreature());shake=3}});
+ hazards.forEach(h=>{h.x+=h.vx*dt*1.15;h.phase+=.025*dt;if(h.x<-100)h.x=W+100;if(h.x>W+100)h.x=-100;if(Math.hypot(h.x-player.x,h.y-player.y)<h.size*.55+player.r*.65){time-=1.2*dt;shake=5}});bubbles.forEach(b=>{b.y-=b.s*dt;if(b.y<-10){b.y=H+10;b.x=Math.random()*W}});
+ document.querySelector('#score').textContent=score;let sec=Math.ceil(time),mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');document.querySelector('#time').textContent=mm+':'+ss;document.querySelector('#depthv').textContent=Math.round(240+(H-player.y)/H*180);document.querySelector('#deepmeter').style.width=Math.max(8,100-time/90*100)+'%';}
+function draw(t){ctx.save();ctx.clearRect(0,0,W,H);if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.85}const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#092f43');g.addColorStop(.45,'#07515b');g.addColorStop(1,'#082b3a');ctx.fillStyle=g;ctx.fillRect(-10,-10,W+20,H+20);
+ ctx.globalAlpha=.12;ctx.fillStyle='#a4eee2';for(let i=0;i<7;i++){let x=(i*W/6+t*7*(i%2?1:-1))%(W+180)-90;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+80,0);ctx.lineTo(x+210,H);ctx.lineTo(x+90,H);ctx.fill()}ctx.globalAlpha=1;
+ // distant reef
+ ctx.fillStyle='#073842';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H*.78);for(let i=0;i<11;i++){let x=i*W/10;ctx.lineTo(x,H*.78-rand(0,35));}ctx.lineTo(W,H);ctx.fill();
+ bubbles.forEach(b=>{ctx.strokeStyle='rgba(178,238,224,.18)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke()});
+ creatures.forEach(c=>{ctx.save();ctx.translate(c.x,c.y);ctx.rotate(Math.sin(c.phase)*.12);const gg=ctx.createRadialGradient(0,0,0,0,0,c.r*3);gg.addColorStop(0,'rgba(255,251,166,.9)');gg.addColorStop(.25,'rgba(255,220,111,.55)');gg.addColorStop(1,'rgba(255,220,111,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(0,0,c.r*3,0,7);ctx.fill();ctx.fillStyle='#fff3a4';ctx.beginPath();ctx.ellipse(0,0,c.r*.85,c.r*.55,0,0,7);ctx.fill();ctx.restore()});
+ hazards.forEach(h=>{ctx.save();ctx.translate(h.x,h.y);ctx.scale(h.vx<0?-1:1,1);ctx.strokeStyle='#b2d6b3';ctx.fillStyle='#2b6c63';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-h.size*.8,0);ctx.bezierCurveTo(-h.size*.35,-h.size*.28,h.size*.35,-h.size*.2,h.size*.75,0);ctx.bezierCurveTo(h.size*.35,h.size*.2,-h.size*.35,h.size*.28,-h.size*.8,0);ctx.fill();ctx.stroke();ctx.fillStyle='#bfead1';ctx.beginPath();ctx.arc(h.size*.48,-h.size*.04,3,0,7);ctx.fill();ctx.restore()});
+ // aquatic ancient shark
+ ctx.save();ctx.translate(player.x,player.y);ctx.scale(player.vx<0?-1:1,1);ctx.rotate(player.a*.08);ctx.shadowColor='rgba(74,210,191,.35)';ctx.shadowBlur=18;ctx.fillStyle='#b2dbca';ctx.strokeStyle='#87baa9';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-player.r*1.1,0);ctx.quadraticCurveTo(-player.r*.2,-31,player.r*.85,-8);ctx.quadraticCurveTo(player.r*1.25,0,player.r*.8,12);ctx.quadraticCurveTo(-player.r*.25,30,-player.r*1.15,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#557d72';ctx.beginPath();ctx.moveTo(-player.r*.7,-8);ctx.lineTo(-player.r*1.45,-25);ctx.lineTo(-player.r*1.25,10);ctx.closePath();ctx.fill();ctx.fillStyle='#153a3b';ctx.beginPath();ctx.arc(player.r*.48,-5,3,0,7);ctx.fill();ctx.restore();ctx.restore();
+}
+</script>
+</body>
+</html>
