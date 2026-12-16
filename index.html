@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Blobfish Catch</title>
+  <style>
+    :root { --ink:#082b41; --cream:#fff3d6; --coral:#ff745c; --sun:#ffd66b; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; font-family:"Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif; background:#5ed0d5; }
+    #game { position:relative; width:100%; height:100%; min-height:500px; overflow:hidden; touch-action:none; background:linear-gradient(180deg,#72dcd8 0%,#47bcd1 46%,#178dac 100%); }
+    canvas { position:absolute; inset:0; width:100%; height:100%; }
+    .sun-rays { position:absolute; inset:-20% 0 auto; height:58%; opacity:.35; background:repeating-conic-gradient(from 188deg at 50% -10%, transparent 0deg 12deg, rgba(255,255,220,.8) 13deg 20deg, transparent 21deg 32deg); filter:blur(4px); animation:drift 14s ease-in-out infinite alternate; }
+    @keyframes drift { to { transform:translateX(3%) scaleX(.96); } }
+    .bubbles { position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle, rgba(255,255,255,.5) 0 2px, transparent 3px); background-size:90px 120px; opacity:.32; }
+    .topbar { position:absolute; z-index:5; top:max(18px,env(safe-area-inset-top)); left:clamp(14px,3vw,38px); right:clamp(14px,3vw,38px); display:flex; align-items:flex-start; justify-content:space-between; pointer-events:none; }
+    .brand { color:var(--cream); text-shadow:0 4px 0 rgba(5,74,96,.45), 0 7px 18px rgba(7,57,77,.25); transform:rotate(-2deg); }
+    .brand small { display:block; margin-left:4px; font-size:clamp(12px,1.4vw,18px); letter-spacing:.24em; text-transform:uppercase; color:#bdf2df; }
+    .brand b { display:block; font-family:Georgia,serif; font-size:clamp(28px,4.6vw,64px); line-height:.82; letter-spacing:-.055em; }
+    .stats { display:flex; gap:9px; }
+    .pill { height:50px; min-width:92px; display:flex; align-items:center; justify-content:center; gap:8px; padding:0 14px; border:3px solid rgba(255,255,255,.72); border-radius:18px; background:rgba(8,91,122,.55); color:white; box-shadow:0 8px 18px rgba(7,67,92,.18), inset 0 2px rgba(255,255,255,.18); font-weight:900; backdrop-filter:blur(7px); }
+    .pill .icon { font-size:21px; }
+    .pill strong { font-size:23px; }
+    #overlay { position:absolute; z-index:20; inset:0; display:grid; place-items:center; background:rgba(8,81,107,.22); backdrop-filter:blur(3px); transition:.25s; }
+    #overlay.hidden { opacity:0; pointer-events:none; }
+    .card { width:min(510px,calc(100% - 36px)); padding:28px 30px 26px; text-align:center; border:4px solid rgba(255,255,255,.85); border-radius:34px; background:linear-gradient(160deg,rgba(255,249,216,.96),rgba(255,223,169,.96)); box-shadow:0 22px 0 rgba(8,91,122,.18),0 30px 60px rgba(3,62,84,.28); color:var(--ink); }
+    .card h1 { margin:0; font-family:Georgia,serif; font-size:clamp(42px,8vw,74px); line-height:.9; color:#ef6c59; text-shadow:0 4px 0 #b64d50,0 7px 12px rgba(111,74,58,.16); }
+    .card p { margin:13px auto 20px; max-width:390px; font-size:clamp(15px,2.2vw,19px); line-height:1.45; font-weight:700; color:#315d69; }
+    button { appearance:none; border:0; cursor:pointer; }
+    #play { min-width:190px; height:58px; border-radius:18px; background:var(--coral); color:white; border:3px solid #fff4ca; box-shadow:0 8px 0 #b94b49,0 12px 20px rgba(128,71,58,.22); font-size:20px; font-weight:950; letter-spacing:.03em; transition:.12s; }
+    #play:active { transform:translateY(5px); box-shadow:0 3px 0 #b94b49; }
+    .controls { position:absolute; z-index:8; left:50%; bottom:max(22px,env(safe-area-inset-bottom)); transform:translateX(-50%); display:flex; gap:16px; opacity:.95; }
+    .control { width:66px; height:66px; display:grid; place-items:center; border-radius:50%; border:3px solid rgba(255,255,255,.8); background:rgba(8,91,122,.42); color:white; font-size:31px; font-weight:900; box-shadow:0 8px 20px rgba(8,70,95,.16); backdrop-filter:blur(5px); user-select:none; }
+    .control:active { background:rgba(255,117,92,.75); transform:scale(.94); }
+    @media (pointer:fine) { .controls { display:none; } }
+    @media (max-width:600px) { #game { min-height:420px; } .topbar { top:max(10px,env(safe-area-inset-top)); } .brand b { font-size:34px; } .brand small { font-size:9px; } .stats { gap:5px; } .pill { height:42px; min-width:68px; border-width:2px; border-radius:14px; padding:0 8px; } .pill strong { font-size:18px; } .pill .icon { font-size:17px; } .controls { bottom:max(12px,env(safe-area-inset-bottom)); } .control { width:58px;height:58px; } }
+  </style>
+</head>
+<body>
+  <main id="game">
+    <div class="sun-rays"></div><div class="bubbles"></div>
+    <canvas id="canvas"></canvas>
+    <header class="topbar">
+      <div class="brand"><small>deep sea</small><b>BLOBFISH</b><small style="margin-top:7px">catch club</small></div>
+      <div class="stats">
+        <div class="pill"><span class="icon">★</span><strong id="score">0</strong></div>
+        <div class="pill"><span class="icon">♥</span><strong id="lives">3</strong></div>
+      </div>
+    </header>
+    <section id="overlay">
+      <div class="card">
+        <h1 id="title">Catch!</h1>
+        <p id="message">Catch snacks, dodge the rusty cans. How many can you snag before the deep sea gets hungry?</p>
+        <button id="play">START GAME</button>
+      </div>
+    </section>
+    <nav class="controls" aria-label="Touch controls">
+      <button class="control" id="left" aria-label="Move left">←</button>
+      <button class="control" id="right" aria-label="Move right">→</button>
+    </nav>
+  </main>
+  <script>
+    const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+    const scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives'),overlay=document.getElementById('overlay'),title=document.getElementById('title'),message=document.getElementById('message'),play=document.getElementById('play');
+    let W,H,dpr,score,lives,running=false,last=0,spawnTimer=0,items=[],keys={},tick=0,hitFlash=0;
+    const fish={x:0,y:0,w:150,h:112,vx:0};
+    function resize(){ dpr=Math.min(devicePixelRatio||1,2); const r=canvas.getBoundingClientRect(); W=r.width;H=r.height; canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0); if(!fish.x)fish.x=W/2; fish.y=H-Math.min(150,H*.2); }
+    addEventListener('resize',resize);resize();
+    function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+    function drawFish(){
+      const x=fish.x,y=fish.y,s=Math.max(.72,Math.min(1.08,W/900));ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+      ctx.shadowColor='rgba(5,62,79,.28)';ctx.shadowBlur=18;ctx.shadowOffsetY=13;
+      const grad=ctx.createLinearGradient(0,-55,0,55);grad.addColorStop(0,'#ffc39d');grad.addColorStop(.55,'#f49a83');grad.addColorStop(1,'#c96e70');
+      ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(-70,-18);ctx.bezierCurveTo(-68,-52,-26,-58,5,-55);ctx.bezierCurveTo(45,-54,69,-27,68,5);ctx.bezierCurveTo(67,36,45,55,12,57);ctx.bezierCurveTo(-28,60,-66,36,-70,-18);ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(255,202,172,.8)';ctx.beginPath();ctx.ellipse(-18,-24,38,20,-.15,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#f18172';ctx.beginPath();ctx.moveTo(-48,18);ctx.lineTo(-82,38);ctx.quadraticCurveTo(-64,53,-34,38);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#d96569';ctx.beginPath();ctx.moveTo(48,25);ctx.lineTo(82,42);ctx.quadraticCurveTo(70,58,38,39);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff5dd';ctx.beginPath();ctx.arc(-30,-8,12,0,Math.PI*2);ctx.arc(22,-8,12,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#173d47';ctx.beginPath();ctx.arc(-27,-7,5,0,Math.PI*2);ctx.arc(25,-7,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-29,-10,2,0,Math.PI*2);ctx.arc(23,-10,2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#9e4c58';ctx.beginPath();ctx.moveTo(-8,19);ctx.quadraticCurveTo(4,27,17,17);ctx.quadraticCurveTo(8,33,-7,29);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#aa5d67';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-61,-6);ctx.quadraticCurveTo(-55,0,-48,-2);ctx.moveTo(-63,8);ctx.quadraticCurveTo(-55,14,-49,11);ctx.stroke();
+      ctx.restore();
+    }
+    function drawSeabed(){
+      ctx.fillStyle='rgba(8,82,101,.14)';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H-72);for(let x=0;x<=W;x+=50){ctx.quadraticCurveTo(x+25,H-78-Math.sin(x*.02+tick*.012)*12,x+50,H-72)}ctx.lineTo(W,H);ctx.fill();
+      ctx.fillStyle='#5db59d';ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,H-36);ctx.quadraticCurveTo(W*.18,H-50,W*.38,H-30);ctx.quadraticCurveTo(W*.7,H-55,W,H-26);ctx.lineTo(W,H);ctx.fill();
+      ctx.fillStyle='rgba(19,111,118,.18)';for(let i=0;i<18;i++){let x=(i*137+tick*.15)% (W+80)-40;let y=H-25-(i%4)*8;ctx.beginPath();ctx.ellipse(x,y,12,4,0,0,7);ctx.fill();}
+      ctx.fillStyle='#7bbd65';for(let i=0;i<11;i++){let x=(i*W/10+33)%W;let base=H-28-Math.sin(i)*5;ctx.save();ctx.translate(x,base);ctx.rotate(Math.sin(tick*.025+i)*.12);ctx.fillRect(-4,-38-Math.abs(i%3)*8,8,38);ctx.restore();}
+    }
+    function drawItem(o){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot); if(o.bad){ ctx.fillStyle='#a9b7b2';ctx.beginPath();ctx.roundRect(-21,-28,42,56,8);ctx.fill();ctx.fillStyle='#738b87';ctx.fillRect(-21,-15,42,8);ctx.fillRect(-21,12,42,7);ctx.strokeStyle='#5f706d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-12,-22);ctx.lineTo(12,-22);ctx.moveTo(-15,27);ctx.lineTo(15,27);ctx.stroke();ctx.fillStyle='#cbd4c5';ctx.beginPath();ctx.arc(-7,-5,4,0,7);ctx.fill();} else {ctx.fillStyle=o.color;ctx.shadowColor='rgba(0,0,0,.12)';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(0,0,o.r,0,7);ctx.fill();ctx.shadowBlur=0;if(o.kind==='star'){ctx.fillStyle='#fff3a6';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,rr=i%2?o.r*.43:o.r*.9;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill()}else{ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.arc(-o.r*.25,-o.r*.28,o.r*.18,0,7);ctx.fill();}}ctx.restore();}
+    function spawn(){const bad=Math.random()<.18;items.push({x:30+Math.random()*Math.max(W-60,1),y:-40,r:bad?23:18+Math.random()*8,vy:170+Math.random()*110+score*2,rot:Math.random()*6,bad,kind:Math.random()<.32?'star':'gem',color:['#ffcf5c','#ff8e73','#83d8a6','#f6a9ca'][Math.floor(Math.random()*4)]});}
+    function update(dt){if(!running)return;tick++;const speed=Math.min(520,W*.7);if(keys.ArrowLeft||keys.a)fish.vx-=speed*dt*2.2;if(keys.ArrowRight||keys.d)fish.vx+=speed*dt*2.2;fish.vx*=Math.pow(.04,dt);fish.x+=fish.vx*dt;fish.x=Math.max(75,Math.min(W-75,fish.x));spawnTimer-=dt;if(spawnTimer<=0){spawn();spawnTimer=Math.max(.38,1.05-score*.012-Math.random()*.25)}for(let i=items.length-1;i>=0;i--){let o=items[i];o.y+=o.vy*dt;o.rot+=dt*.8;if(Math.abs(o.x-fish.x)<68&&o.y>fish.y-48&&o.y<fish.y+50){if(o.bad){lives--;hitFlash=12;livesEl.textContent=lives;if(lives<=0)end()}else{score+=o.kind==='star'?3:1;scoreEl.textContent=score}items.splice(i,1)}else if(o.y>H+45)items.splice(i,1)}if(hitFlash>0)hitFlash--;}
+    function loop(t){let dt=Math.min(.033,(t-last)/1000||0);last=t;ctx.clearRect(0,0,W,H);update(dt);drawSeabed();for(const o of items)drawItem(o);drawFish();if(hitFlash){ctx.fillStyle=`rgba(255,80,80,${hitFlash*.035})`;ctx.fillRect(0,0,W,H)}requestAnimationFrame(loop)}
+    function start(){score=0;lives=3;items=[];fish.x=W/2;fish.vx=0;scoreEl.textContent='0';livesEl.textContent='3';spawnTimer=.5;running=true;overlay.classList.add('hidden')}
+    function end(){running=false;title.textContent='Fish-fun!';message.textContent=`You caught ${score} points of deep-sea treasure. Ready to dive again?`;play.textContent='PLAY AGAIN';overlay.classList.remove('hidden')}
+    play.onclick=start;
+    addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' '&&!running){e.prevent.preventDefault();start()}});
+    addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+    function moveControl(dir,on){if(on)keys[dir]=true;else keys[dir]=false}
+    const left=document.getElementById('left'),right=document.getElementById('right');
+    [['left','a','ArrowLeft'],['right','d','ArrowRight']].forEach(()=>{});
+    function bind(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keys[key]=true});el.addEventListener('pointerup',()=>keys[key]=false);el.addEventListener('pointercancel',()=>keys[key]=false)}bind('left','arrowleft');bind('right','arrowright');
+    canvas.addEventListener('pointermove',e=>{if(running){const r=canvas.getBoundingClientRect();fish.x=e.clientX-r.left}});
+    canvas.addEventListener('pointerdown',e=>{if(running){const r=canvas.getBoundingClientRect();fish.x=e.clientX-r.left}});
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
