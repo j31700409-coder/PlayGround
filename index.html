@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#061a2b">
+  <title>ABYSSAL — Evolution Depths</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="ocean" aria-label="Abyssal underwater evolution game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Abyssal home"><span class="brand-mark">◉</span><span>ABYSSAL<small>EVOLUTION DEPTHS</small></span></a>
+      <div class="depth-chip"><span class="pulse-dot"></span><span id="depthLabel">PELAGIC ZONE</span><b id="depthValue">−120 m</b></div>
+      <button class="sound-btn" id="soundBtn" aria-label="Toggle sound">♪ <span>SOUND ON</span></button>
+    </header>
+    <section class="hud" id="hud" aria-live="polite">
+      <div class="creature-card">
+        <div class="creature-icon" id="creatureIcon">🐠</div>
+        <div><small>CURRENT SPECIES</small><h2 id="speciesName">Blue Tang</h2><span id="speciesTag">REEF SCOUT · TIER 01</span></div>
+      </div>
+      <div class="growth-card">
+        <div class="growth-head"><span>EVOLUTION <b id="tierCount">01 / 20</b></span><span id="xpReadout">0 / 3 XP</span></div>
+        <div class="growth-track"><div id="xpBar"></div><i></i><i></i><i></i></div>
+        <div class="next-evo">NEXT <b id="nextSpecies">Pearlfish</b><span>✦</span></div>
+      </div>
+      <div class="vitals-card"><div class="vitals-title">VITALS <span id="healthText">100%</span></div><div class="health-track"><div id="healthBar"></div></div><div class="vitals-foot"><span>✦ <b id="scoreText">000</b> BIOMASS</span><span>◉ <b id="foodText">0</b> EATEN</span></div></div>
+    </section>
+    <div class="objective" id="objective"><span class="objective-icon">✧</span><span><b>GROW TO SURVIVE</b><small>Eat drifting plankton and smaller creatures</small></span><kbd>WASD</kbd><kbd>SPACE</kbd></div>
+    <div class="toast" id="toast"></div>
+    <div class="mobile-controls" id="mobileControls"><div class="joystick" id="joystick"><span></span></div><button id="dashBtn" class="dash-btn">✦<small>DASH</small></button></div>
+    <div class="overlay" id="startOverlay">
+      <div class="intro-card"><div class="eyebrow"><span></span> A SURVIVAL JOURNEY THROUGH THE DEEP</div><div class="intro-art"><div class="art-halo"></div><div class="art-fish">🐠</div><span class="art-bubble b1"></span><span class="art-bubble b2"></span><span class="art-bubble b3"></span></div><h1>THE DEEP<br><em>IS ALWAYS</em><br>CHANGING.</h1><p>Begin as a Blue Tang. Feed, adapt, and evolve through 20 extraordinary ocean species—from sunlit reefs to the crushing midnight zone.</p><div class="intro-facts"><span>20 <small>EVOLUTIONS</small></span><i></i><span>∞ <small>OPEN OCEAN</small></span><i></i><span>1 <small>WAY UP</small></span></div><button class="primary-btn" id="startBtn">DIVE IN <span>↗</span></button><div class="controls-note">MOVE <b>W A S D</b> OR ARROWS <span>·</span> BURST <b>SPACE</b></div></div>
+      <div class="overlay-footer"><span>◉  OCEANIC FIELD NOTES — 01</span><span>AN EVOLUTION ODYSSEY</span></div>
+    </div>
+    <div class="overlay hidden" id="endOverlay"><div class="end-card"><div class="eyebrow"><span></span> SPECIES RECORD COMPLETE</div><div class="end-icon">🦑</div><h1 id="endTitle">ABYSSAL<br><em>APEX.</em></h1><p id="endCopy">The deep has a new legend.</p><div class="final-stat"><span>FINAL BIOMASS</span><b id="finalScore">000</b></div><button class="primary-btn" id="againBtn">DIVE AGAIN <span>↗</span></button></div></div>
+    <footer class="bottom-bar"><span>DEPTHS UNCHARTED <i>•</i> LIFE FINDS A WAY</span><span class="coords" id="coords">34° 08′ N&nbsp;&nbsp; 128° 42′ W</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
