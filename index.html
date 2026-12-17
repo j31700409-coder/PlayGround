@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Silver Spinyfin Catch</title>
+  <style>
+    :html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071c2c;font-family:Trebuchet MS,Arial,sans-serif;touch-action:none} 
+    body{position:relative;color:#f7fbff} 
+    #game{position:fixed;inset:0;width:100%;height:100%;display:block}
+    .hud{position:absolute;left:clamp(16px,3vw,42px);right:clamp(16px,3vw,42px);top:clamp(12px,2.5vh,28px);pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start}
+    .brand{font-family:Georgia,serif;font-weight:900;font-size:clamp(18px,2.2vw,32px);letter-spacing:.4px;text-shadow:0 2px 12px #06304a}
+    .brand small{display:block;font:700 clamp(9px,1vw,12px)/1.1 Trebuchet MS,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#9ed9e6;margin-top:4px}
+    .stats{display:flex;gap:8px}
+    .pill{min-width:92px;padding:9px 12px 8px;border:1px solid rgba(207,244,255,.38);border-radius:14px;background:rgba(7,36,54,.68);box-shadow:0 8px 28px rgba(0,20,35,.18),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(8px);text-align:center}
+    .pill span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:#8fc8d4}.pill b{font-size:clamp(18px,2vw,26px);line-height:1.1}
+    #catchCounter{position:absolute;left:50%;top:clamp(10px,2vh,22px);transform:translateX(-50%);text-align:center;text-shadow:0 2px 10px #06293e}
+    #catchCounter strong{font-size:clamp(24px,3vw,40px);display:block;color:#dffaff}.progress{width:min(220px,25vw);height:7px;border-radius:99px;background:rgba(0,26,43,.65);border:1px solid rgba(193,232,241,.28);overflow:hidden;margin:5px auto}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#64d8bf,#ffe586);box-shadow:0 0 12px #80dcc9;transition:.2s}
+    .depth{position:absolute;right:clamp(16px,3vw,42px);bottom:clamp(18px,4vh,38px);font-size:11px;letter-spacing:2px;color:#9bcbd5;writing-mode:vertical-rl;text-transform:uppercase}
+    #message{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-family:Georgia,serif;font-size:clamp(30px,6vw,72px);font-weight:900;text-align:center;opacity:0;text-shadow:0 5px 28px #06273b;transition:.25s;pointer-events:none}#message.show{opacity:1}
+    #overlay{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 43%,rgba(24,111,141,.24),rgba(3,24,38,.72));backdrop-filter:blur(3px)}
+    .card{width:min(520px,calc(100% - 40px));text-align:center;border:1px solid rgba(210,246,252,.32);border-radius:28px;padding:28px 32px 32px;background:linear-gradient(145deg,rgba(8,52,75,.94),rgba(5,31,48,.94));box-shadow:0 24px 70px rgba(0,20,35,.45)}
+    .card .eyebrow{font-size:11px;letter-spacing:5px;text-transform:uppercase;color:#91cfda}.card h1{font:900 clamp(38px,7vw,68px)/.95 Georgia,serif;margin:12px 0 14px;text-shadow:0 4px 18px rgba(0,0,0,.25)}.card p{color:#bedbe1;max-width:390px;margin:0 auto 20px;line-height:1.55}.card button{border:0;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#f6df91,#ecaa58);color:#17364a;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 10px 30px rgba(236,170,88,.28);pointer-events:auto}.card button:active{transform:scale(.96)}
+    #overlay.hidden{display:none}.controls{position:absolute;left:0;right:0;bottom:18px;height:86px;display:none;justify-content:space-between;padding:0 20px;pointer-events:none}.control{pointer-events:auto;width:76px;height:76px;border:1px solid rgba(213,249,255,.38);border-radius:50%;background:rgba(8,43,61,.62);display:grid;place-items:center;font-size:26px;color:#dff9ff;user-select:none}.control:active{background:rgba(79,173,188,.65)}
+    @media(pointer:coarse),(max-width:800px){.controls{display:flex}.depth{display:none}.stats .pill:first-child{display:none}.brand small{display:none}.hud{top:10px}.card{padding:24px 18px}.pill{min-width:72px}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="hud">
+    <div class="brand">Silver Spinyfin<small>Deepwater Catch</small></div>
+    <div class="stats"><div class="pill"><span>Time</span><b id="time">60</b></div><div class="pill"><span>Score</span><b id="score">0</b></div></div>
+  </div>
+  <div id="catchCounter"><strong><span id="caught">0</span>/3</strong><div class="progress"><i id="progress"></i></div></div>
+  <div id="message">Catch!</div>
+  <div class="depth">−80 m</div>
+  <div class="controls"><div class="control" id="left">◀</div><div class="control" id="right">▶</div></div>
+  <div id="overlay"><div class="card"><div class="eyebrow">Expedition 03</div><h1>Silver<br>Spinyfin</h1><p>Guide the submersible and catch 3 silver spinyfin before the 60-second dive ends. Avoid the red jellyfish.</p><button id="start">Begin Dive</button></div></div>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
