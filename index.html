@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Silver Spinyfin Catch</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Silver Spinyfin Catch game"></canvas>
+  <div id="hud">
+    <div class="brand"><span>♢</span><b>SILVER SPINYFIN</b><small>CATCH #3</small></div>
+    <div class="scores">
+      <div class="score gold"><small>P1</small><strong id="p1score">0</strong></div>
+      <div class="timer" id="timer">01:30</div>
+      <div class="score pink"><small>P2</small><strong id="p2score">0</strong></div>
+    </div>
+    <button id="sound" aria-label="Toggle sound">♪</button>
+  </div>
+  <div id="depth"><span>DEPTH</span><b id="depthValue">248m</b></div>
+  <div id="message" class="message hidden">
+    <div class="panel">
+      <div class="kicker">DEEP SEA CHALLENGE</div>
+      <h1 id="messageTitle">SILVER<br>SPINYFIN</h1>
+      <p id="messageText">Catch the silver fish. Dodge the dangers.</p>
+      <button id="startBtn">START CATCH</button>
+    </div>
+  </div>
+  <div id="touchLeft" class="touch"><span>‹</span></div>
+  <div id="touchRight" class="touch"><span>›</span></div>
+  <div id="status" class="status"></div>
+  <script src="game.js"></script>
+</body>
+</html>
